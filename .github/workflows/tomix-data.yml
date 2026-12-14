@@ -1,15 +1,18 @@
 name: tomix data refresh
 on:
   schedule:
-    - cron: '17 3 * * *'   # 05:17 Israel time (winter)
+    - cron: '7 */4 * * *'   # every 4 hours (02:07, 06:07, 10:07, 14:07, 18:07, 22:07 Israel winter time)
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/tomix-data.yml']
 permissions:
   contents: write
 concurrency: tomix-data
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -87,9 +87,12 @@ select:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid va
     </div>
     <div class="ctl">
       <select id="period" aria-label="תקופה">
-        <option value="this_month">מתחילת החודש</option>
+        <option value="today">היום</option>
+        <option value="yesterday">אתמול</option>
         <option value="last_7d">7 ימים אחרונים</option>
         <option value="last_30d">30 ימים אחרונים</option>
+        <option value="this_month" selected>החודש</option>
+        <option value="last_month">החודש הקודם</option>
       </select>
       
     </div>
@@ -159,6 +162,19 @@ th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start}
 th{color:var(--mut);font-weight:500;background:light-dark(#f7f8fa,#1c2028)}
 .tw{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .empty{color:var(--mut);padding:20px;text-align:center}
+.ads{margin-top:14px}.ads h3{font-size:13px;color:var(--mut);margin:4px 0 8px;font-weight:500}
+.adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ad{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.ad .th{display:block;text-decoration:none;color:inherit;aspect-ratio:1/1;background:light-dark(#eef0f4,#11141a);overflow:hidden}
+.ad .th img{width:100%;height:100%;object-fit:cover;display:block}
+.ad .noimg{height:100%;display:grid;place-items:center;color:var(--mut);font-size:13px}
+.ad .ab{padding:10px 12px;display:grid;gap:4px;font-size:13px}
+.ad .an{font-weight:700}.ad .as,.ad .ah{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.ad .al{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.ad .al a{color:var(--pink);font-weight:600;text-decoration:none;min-height:24px;display:inline-flex;align-items:center}
+.ad .al a:hover{text-decoration:underline}
+.ad .al a:focus-visible,.ad .th:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
 </style>
   <div class="listhead">
     <h2>הקמפיינים שלנו</h2>
@@ -169,7 +185,7 @@ th{color:var(--mut);font-weight:500;background:light-dark(#f7f8fa,#1c2028)}
 <style>
 .foot{font-size:12px;color:var(--mut);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 </style>
-  <p class="foot" id="foot">הנתונים מתעדכנים אוטומטית כל בוקר מחשבונות המודעות. במטא: רכישות והכנסה לפי ייחוס ברירת המחדל של החשבון. החזר על ההשקעה = הכנסה ÷ השקעה. בגוגל: מכירות = המרות, הכנסה = ערך ההמרות.</p>
+  <p class="foot" id="foot">הנתונים מתעדכנים אוטומטית כל 4 שעות מחשבונות המודעות. במטא: רכישות והכנסה לפי ייחוס ברירת המחדל של החשבון. החזר על ההשקעה = הכנסה ÷ השקעה. בגוגל: מכירות = המרות, הכנסה = ערך ההמרות.</p>
 </main>
 
 <script>
@@ -179,7 +195,7 @@ const ACC={
   tox:{name:'TOX',full:'TOX – חשבון מטא',type:'meta',id:'2935883526783850'},
   google:{name:'גוגל אדס',full:'גוגל אדס – אתר מיקס',type:'google',id:'512-540-2156'}
 };
-const PER=['this_month','last_7d','last_30d'];
+const PER=['today','yesterday','last_7d','last_30d','this_month','last_month'];
 let state={acc:'main',per:'this_month',q:'',open:new Set(['__g0'])};
 let snaps={}; // key acc_per -> data
 let busy=false;
@@ -208,9 +224,26 @@ function budCard(b){
   if(b.end)sub.push((ended(b)?'הסתיים ':'עד ')+fD(b.end));
   return card('תקציב',fM(b.v),sub.join(' · '));
 }
+function adsHtml(name){
+  const A=snaps.ads&&snaps.ads[state.acc];if(!A)return '';
+  const k=norm(name),L=A.filter(a=>norm(a.c)===k);
+  if(!L.length)return '<div class="ads"><h3>מודעות פעילות</h3><div class="empty">אין מודעות פעילות עם הוצאה ב־7 הימים האחרונים</div></div>';
+  return '<div class="ads"><h3>מודעות פעילות <span class="num">('+L.length+')</span> · הוצאה ב־7 ימים אחרונים</h3><div class="adg">'+L.map(a=>{
+    const img=a.th?'<img src="'+esc(a.th)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'<div class="noimg">'+esc(a.k==='search'?'מודעת חיפוש':'מודעה')+'</div>';
+    const links=[];
+    if(a.pv)links.push('<a href="'+esc(a.pv)+'" target="_blank" rel="noopener">צפייה במודעה ↗</a>');
+    if(a.yt)links.push('<a href="https://www.youtube.com/watch?v='+encodeURIComponent(a.yt)+'" target="_blank" rel="noopener">צפייה בסרטון ↗</a>');
+    if(a.url)links.push('<a href="'+esc(a.url)+'" target="_blank" rel="noopener">דף הנחיתה ↗</a>');
+    return '<div class="ad">'+(a.pv||a.yt?'<a class="th" href="'+esc(a.pv||('https://www.youtube.com/watch?v='+a.yt))+'" target="_blank" rel="noopener" aria-label="צפייה במודעה">'+img+'</a>':'<div class="th">'+img+'</div>')+
+      '<div class="ab"><div class="an">'+esc(a.n||'מודעה')+'</div>'+(a.s?'<div class="as">'+esc(a.s)+'</div>':'')+(a.h?'<div class="ah">'+esc(a.h)+'</div>':'')+
+      '<div class="am"><span class="num">'+fM(a.sp)+'</span>'+(a.pur?' · <span class="num">'+fI(a.pur)+'</span> מכירות':'')+'</div><div class="al">'+links.join('')+'</div></div></div>';
+  }).join('')+'</div></div>';
+}
 const dstr=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
 
 function rangeOf(per){
+  const d=snaps[state.acc+'_'+per];
+  if(d&&d.from&&d.to){const f=s=>s.slice(8,10)+'/'+s.slice(5,7);return d.from===d.to?f(d.from):f(d.from)+' – '+f(d.to);}
   const t=new Date();t.setHours(0,0,0,0);
   const y=new Date(t);y.setDate(t.getDate()-1);
   let a;
@@ -240,7 +273,7 @@ function render(){
     return;
   }
   const at=new Date(d.at);
-  $('updated').textContent='הנתונים עודכנו לאחרונה: '+at.toLocaleDateString('he-IL')+' '+pad(at.getHours())+':'+pad(at.getMinutes())+' · לא כולל את היום';
+  $('updated').textContent='הנתונים עודכנו לאחרונה: '+at.toLocaleDateString('he-IL')+' '+pad(at.getHours())+':'+pad(at.getMinutes())+(/^last_\d+d$/.test(state.per)?' · לא כולל את היום':'');
   const C=d.camps,meta=A.type==='meta';
   const sum=k=>C.reduce((a,c)=>a+n(c[k]),0);
   const sp=sum('sp'),pur=sum('pur'),rev=sum('rev'),imp=meta&&d.tot.imp?d.tot.imp:sum('imp'),clk=sum('clk');
@@ -295,7 +328,7 @@ function camp(c,d,meta){
       (meta?card('טווח הגעה',fI(c.reach))+card('חשיפות',fI(c.imp))+card('שיעור הקלקה',fP(c.ctr)):card('קליקים',fI(c.clk))+card('חשיפות',fI(c.imp))+card('שיעור הקלקה',fP(c.ctr)))+'</div>';
     const s=d.sets.filter(x=>x.c===c.n).sort((p,q)=>q.sp-p.sp),sb=!!(b&&b.lvl==='a'&&b.sets);
     h+='<div class="aud"><h3>'+(meta?'קהלים':'קבוצות מודעות')+'</h3>'+(s.length?'<div class="tw"><table><thead><tr><th>'+(meta?'קהל':'קבוצת מודעות')+'</th><th>השקעה</th><th>מכירות</th><th>הכנסה</th><th>עלות למכירה</th>'+(sb?'<th>תקציב יומי</th>':'')+'</tr></thead><tbody>'+
-      s.map(x=>{const v=budSet(b,x.n);return '<tr><td>'+esc(x.n)+'</td><td class="num">'+fM(x.sp)+'</td><td class="num">'+fI(x.pur)+'</td><td class="num">'+fM(x.rev)+'</td><td class="num">'+cpa(x.sp,x.pur)+'</td>'+(sb?'<td class="num">'+(v?fM(v):'—')+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>':'<div class="empty">אין פירוט</div>')+'</div></div>';
+      s.map(x=>{const v=budSet(b,x.n);return '<tr><td>'+esc(x.n)+'</td><td class="num">'+fM(x.sp)+'</td><td class="num">'+fI(x.pur)+'</td><td class="num">'+fM(x.rev)+'</td><td class="num">'+cpa(x.sp,x.pur)+'</td>'+(sb?'<td class="num">'+(v?fM(v):'—')+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>':'<div class="empty">אין פירוט</div>')+'</div>'+adsHtml(c.n)+'</div>';
   }
   return h+'</div>';
 }
