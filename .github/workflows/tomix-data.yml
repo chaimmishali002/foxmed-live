@@ -26,4 +26,9 @@ jobs:
           git config user.email "tomix-bot@users.noreply.github.com"
           git add tomix/data.enc.json
           git diff --cached --quiet || git commit -m "tomix: data refresh $(date -u +%F)"
-          git push
+          for i in 1 2 3; do
+            git push && exit 0
+            git fetch origin main
+            git rebase -X theirs origin/main || { git checkout --theirs tomix/data.enc.json; git add tomix/data.enc.json; GIT_EDITOR=true git rebase --continue; }
+          done
+          exit 1
