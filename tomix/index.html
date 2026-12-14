@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>toMix – דשבורד קמפיינים</title>
+<meta name="claude:search" content="דשבורד ביצועי קמפיינים ממומנים ללקוח toMix: חשבון מטא ראשי, חשבון TOX וגוגל אדס. כרטיסי מדדים של השקעה, מכירות, הכנסה והחזר על ההשקעה, פילוח לפי פלטפורמה ורשימת קמפיינים נפתחת עם פירוט קהלים. בחירת תקופה וחיפוש קמפיין.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1115);--card:light-dark(#fff,#181b22);--ink:light-dark(#14161c,#eceef3);--mut:light-dark(#6b7180,#9aa1b0);--line:light-dark(#e3e6ec,#2a2f3a);--navy:light-dark(#1f3a68,#9ab8ec);--pink:#e6007e;--ok:light-dark(#1d7a46,#5fd39a);--okbg:light-dark(#e5f5ec,#173527);--warn:light-dark(#8a5a00,#f2c46b);--warnbg:light-dark(#fff3d6,#3a2e12);--fb:#1877f2;--ig:#e1306c;--an:#7a5af8;--ot:#9aa1b0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
+  <form id="lockForm" class="lockbox">
+    <div class="logo">to<b>M</b>ix</div>
+    <h1 id="lockT">דשבורד קמפיינים</h1>
+    <p>הכניסה בסיסמה בלבד</p>
+    <input id="lockPw" type="password" autocomplete="current-password" placeholder="סיסמה" aria-label="סיסמה">
+    <button id="lockBtn" type="submit">כניסה</button>
+    <div id="lockErr" role="alert"></div>
+  </form>
+</div>
+<style>
+body.locked main,body.locked header{visibility:hidden}
+#lock{position:fixed;inset:0;display:grid;place-items:center;background:#0d0f14;z-index:50;padding:20px}
+#lock[hidden]{display:none}
+.lockbox{width:min(360px,100%);background:#15181f;border:1px solid #262b35;border-radius:18px;padding:28px 24px;display:grid;gap:12px;text-align:center;color:#fff}
+.lockbox .logo{font-size:30px;font-weight:800;letter-spacing:-.5px}.lockbox .logo b{color:#e6007e}
+.lockbox h1{font-size:18px;margin:0}.lockbox p{margin:0;color:#9aa3b2;font-size:13px}
+.lockbox input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #2c3240;background:#0d0f14;color:#fff;text-align:center}
+.lockbox input:focus-visible{outline:2px solid #e6007e;outline-offset:1px}
+.lockbox button{font:inherit;font-weight:700;padding:12px;border:0;border-radius:12px;background:#e6007e;color:#fff;cursor:pointer;min-height:46px}
+.lockbox button:disabled{opacity:.6}
+#lockErr{color:#ff6b8a;font-size:13px;min-height:18px}
+</style>
+
+
+<style>
+.top{background:#000;color:#fff}
+.top .in{max-width:1240px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{font:800 30px/1 Heebo,sans-serif;letter-spacing:-.5px;direction:ltr}
+.logo b{color:var(--pink)}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--pink);letter-spacing:0;text-align:center;margin-top:2px;direction:rtl}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+.tabs button{background:none;border:0;color:#cfd2da;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--pink);color:#fff}
+.tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<header class="top"><div class="in">
+  <div class="logo">to<b>M</b>ix<small>עולם של חוויות</small></div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-acc="main" aria-selected="true">מיקס קארד</button>
+    <button role="tab" data-acc="tox" aria-selected="false">TOX</button>
+    <button role="tab" data-acc="google" aria-selected="false">גוגל אדס</button>
+  </nav>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:22px 20px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:800}
+.range{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:13px}
+.sub{font-size:13px;color:var(--mut);margin-top:6px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;font-size:16px;cursor:pointer}
+.btn{font-size:14px;font-weight:500}
+.btn:disabled{opacity:.6;cursor:wait}
+select:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
+.note{border:1px solid var(--line);background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.note[hidden]{display:none}
+.prog{font-size:13px;color:var(--mut)}
+</style>
+<main>
+  <div class="head">
+    <div>
+      <h1 id="title">מיקס קארד</h1>
+      <span class="range"><span aria-hidden="true">📅</span><span id="range" class="num"></span></span>
+      <div class="sub" id="updated">טוען נתונים…</div>
+    </div>
+    <div class="ctl">
+      <select id="period" aria-label="תקופה">
+        <option value="this_month">מתחילת החודש</option>
+        <option value="last_7d">7 ימים אחרונים</option>
+        <option value="last_30d">30 ימים אחרונים</option>
+      </select>
+      
+    </div>
+  </div>
+  <div class="note" id="note" hidden></div>
+  <div class="prog" id="prog"></div>
+
+<style>
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.k .l{font-size:13px;color:var(--mut)}
+.k .v{font-size:26px;font-weight:800;color:var(--ink);line-height:1.15;margin-top:4px}
+.hero .k{padding:18px 20px}
+.hero .k .v{font-size:36px;color:var(--navy)}
+.hero .k.sale{border-color:var(--ok)}
+.hero .k.sale .v{color:var(--ok)}
+.k .s{font-size:12px;color:var(--mut);margin-top:2px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.hero{grid-template-columns:minmax(0,1fr)}.k .v{font-size:22px}.hero .k .v{font-size:30px}}
+</style>
+  <section class="hero" id="hero"></section>
+  <section class="grid" id="kpis"></section>
+
+<style>
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.box h2{font-size:17px;margin:0 0 12px;font-weight:700}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.leg div{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+</style>
+  <section class="box" id="splitBox">
+    <h2 id="splitTitle">פילוח לפי פלטפורמה</h2>
+    <div class="bar" id="bar"></div>
+    <div class="leg" id="leg"></div>
+  </section>
+
+<style>
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.listhead h2{font-size:22px;margin:0;font-weight:800}
+.search{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;font-size:16px;width:min(320px,100%)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.grp>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;cursor:pointer;background:light-dark(#eef0f5,#1f232c);font-weight:700;min-height:48px}
+.grp>button:focus-visible,.cp>button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+.cnt{background:var(--card);border-radius:999px;padding:0 8px;font-size:12px;font-weight:500}
+.sp{margin-inline-start:auto;color:var(--mut);font-weight:500}
+.chev{transition:transform .2s;color:var(--mut)}
+[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.cps{padding:10px;display:grid;gap:8px}
+.cp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cp>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;cursor:pointer;min-height:48px}
+.cn{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.badge{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--okbg);color:var(--ok);flex:none}
+.badge.off{background:var(--line);color:var(--mut)}
+.bud{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--mut);flex:none;white-space:nowrap}
+.bud b{color:var(--ink);font-weight:700}
+@media (max-width:560px){.cp>button{flex-wrap:wrap}.bud{order:5}}
+.det{padding:4px 14px 16px;border-top:1px solid var(--line)}
+.det .grid{margin:12px 0}
+.det .k{padding:10px 12px}
+.det .k .v{font-size:20px}
+.aud h3{font-size:13px;color:var(--mut);margin:4px 0 6px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--mut);font-weight:500;background:light-dark(#f7f8fa,#1c2028)}
+.tw{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.empty{color:var(--mut);padding:20px;text-align:center}
+</style>
+  <div class="listhead">
+    <h2>הקמפיינים שלנו</h2>
+    <input class="search" id="q" type="search" placeholder="חיפוש קמפיין…" aria-label="חיפוש קמפיין">
+  </div>
+  <section id="list"></section>
+
+<style>
+.foot{font-size:12px;color:var(--mut);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+  <p class="foot" id="foot">הנתונים מתעדכנים אוטומטית כל בוקר מחשבונות המודעות. במטא: רכישות והכנסה לפי ייחוס ברירת המחדל של החשבון. החזר על ההשקעה = הכנסה ÷ השקעה. בגוגל: מכירות = המרות, הכנסה = ערך ההמרות.</p>
+</main>
+
+<script>
+{
+const ACC={
+  main:{name:'מיקס קארד',full:'מיקס קארד – חשבון מטא ראשי',type:'meta',id:'209025820705157'},
+  tox:{name:'TOX',full:'TOX – חשבון מטא',type:'meta',id:'2935883526783850'},
+  google:{name:'גוגל אדס',full:'גוגל אדס – אתר מיקס',type:'google',id:'512-540-2156'}
+};
+const PER=['this_month','last_7d','last_30d'];
+let state={acc:'main',per:'this_month',q:'',open:new Set(['__g0'])};
+let snaps={}; // key acc_per -> data
+let busy=false;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=Number(v);return isFinite(x)?x:0};
+const fI=v=>Math.round(n(v)).toLocaleString('he-IL');
+const fM=v=>'₪'+Math.round(n(v)).toLocaleString('he-IL');
+const fM2=v=>'₪'+n(v).toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:2});
+const fR=(a,b)=>n(b)>0?(n(a)/n(b)).toFixed(2)+'x':'—';
+const fP=v=>(n(v)*100).toFixed(2)+'%';
+const cpa=(s,p)=>n(p)>0?fM2(Math.round(n(s)/n(p)*100)/100):'—';
+const clean=s=>String(s||'').replace(/[‎‏‪-‮]/g,'').replace(/\s+/g,' ').trim();
+const pad=x=>String(x).padStart(2,'0');
+const norm=s=>clean(s).replace(/[\u0591-\u05C7]/g,'').toLowerCase();
+const fD=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1].slice(2):''};
+function budOf(name){const B=snaps.budgets;const L=B&&B[state.acc];if(!L)return null;const k=norm(name);return L.find(b=>norm(b.n)===k)||null}
+function budSet(b,name){if(!b||!b.sets)return null;const k=norm(name);for(const [x,v] of Object.entries(b.sets))if(norm(x)===k)return v;return null}
+const ended=b=>b&&b.end&&new Date(b.end+'T23:59:59')<new Date();
+function budChip(b){if(!b)return'';if(b.v)return '<span class="bud">'+(b.t==='d'?'יומי ':'לכל התקופה ')+'<b class="num">'+fM(b.v)+'</b></span>';return ended(b)?'<span class="bud">הסתיים '+fD(b.end)+'</span>':''}
+function budCard(b){
+  if(!b||!b.v)return card('תקציב','—',ended(b)?'הקמפיין הסתיים ב־'+fD(b.end):'לא מוגדר תקציב בקמפיין');
+  const sub=[b.t==='d'?'תקציב יומי':'תקציב לכל התקופה'];
+  if(b.lvl==='a')sub.push('מחולק בין קבוצות המודעות');
+  if(b.end)sub.push((ended(b)?'הסתיים ':'עד ')+fD(b.end));
+  return card('תקציב',fM(b.v),sub.join(' · '));
+}
+const dstr=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
+
+function rangeOf(per){
+  const t=new Date();t.setHours(0,0,0,0);
+  const y=new Date(t);y.setDate(t.getDate()-1);
+  let a;
+  if(per==='this_month'){a=new Date(t.getFullYear(),t.getMonth(),1);}
+  else{a=new Date(t);a.setDate(t.getDate()-(per==='last_7d'?7:30));}
+  if(a>y)return dstr(a);
+  return dstr(a)+' – '+dstr(y);
+}
+
+/* ---------- rendering ---------- */
+const PL={facebook:['פייסבוק','--fb'],instagram:['אינסטגרם','--ig'],audience_network:['רשת הקהלים של מטא','--an']};
+const GT={SEARCH:'חיפוש',DISPLAY:'רשת המדיה',VIDEO:'יוטיוב',PERFORMANCE_MAX:'מקסימום ביצועים',DEMAND_GEN:'יצירת ביקוש',SHOPPING:'שופינג',MULTI_CHANNEL:'אפליקציות',OTHER:'אחר'};
+const GCOL=['--fb','--ig','--an','--pink','--ok','--ot'];
+const stLabel=s=>/^(ACTIVE|ENABLED)$/.test(s)?['פעיל','']:/PAUSED/.test(s)?['מושהה','off']:/REMOVED|DELETED|ARCHIVED/.test(s)?['הוסר','off']:/ISSUES|DISAPPROVED/.test(s)?['דורש טיפול','off']:/PROCESS|PENDING/.test(s)?['בבדיקה','off']:['לא פעיל','off'];
+const isOn=s=>/^(ACTIVE|ENABLED)$/.test(s);
+
+function card(l,v,s,cls){return '<div class="k '+(cls||'')+'"><div class="l">'+esc(l)+'</div><div class="v num">'+esc(v)+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'}
+
+function render(){
+  const A=ACC[state.acc],d=snaps[state.acc+'_'+state.per];
+  $('title').textContent=A.full;
+  $('range').textContent=rangeOf(state.per);
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.acc===state.acc);
+  if(!d){
+    $('updated').textContent=busy?'מעדכן נתונים…':'אין עדיין נתונים לתקופה הזו.';
+    $('hero').innerHTML='';$('kpis').innerHTML='';$('bar').innerHTML='';$('leg').innerHTML='';$('list').innerHTML='<div class="empty">'+(busy?'הנתונים מתעדכנים…':'אין נתונים להצגה')+'</div>';
+    return;
+  }
+  const at=new Date(d.at);
+  $('updated').textContent='הנתונים עודכנו לאחרונה: '+at.toLocaleDateString('he-IL')+' '+pad(at.getHours())+':'+pad(at.getMinutes())+' · לא כולל את היום';
+  const C=d.camps,meta=A.type==='meta';
+  const sum=k=>C.reduce((a,c)=>a+n(c[k]),0);
+  const sp=sum('sp'),pur=sum('pur'),rev=sum('rev'),imp=meta&&d.tot.imp?d.tot.imp:sum('imp'),clk=sum('clk');
+  const sales=meta?C.filter(c=>c.obj==='OUTCOME_SALES'):C.filter(c=>n(c.pur)>0);
+  const ssp=sales.reduce((a,c)=>a+c.sp,0);
+  const active=C.filter(c=>isOn(c.st)).length;
+  $('hero').innerHTML=card('השקעה כוללת',fM(sp),C.length+' קמפיינים עם הוצאה')+
+    card(meta?'השקעה במכר':'השקעה בקמפיינים עם מכירות',fM(ssp),(sp>0?(ssp/sp*100).toFixed(1):'0')+'% מההשקעה · '+sales.length+' קמפיינים','sale');
+  let k=card('מכירות',fI(pur))+card('הכנסה',fM(rev))+card('החזר על ההשקעה',fR(rev,sp))+card('עלות למכירה',cpa(sp,pur));
+  if(meta){
+    k+=card('הוספות לסל',fI(sum('atc')))+card('שווי הוספה לסל',fM(sum('atcv')))+card('קליקים על קישור',fI(clk))+card('טווח הגעה',fI(d.tot.reach),'אנשים ייחודיים')+card('חשיפות',fI(imp))+card('שיעור הקלקה',imp>0?fP(clk/imp):'—','קליקים על קישור ÷ חשיפות')+card('קמפיינים פעילים',fI(active));
+  }else{
+    k+=card('קליקים',fI(clk))+card('חשיפות',fI(imp))+card('שיעור הקלקה',imp>0?fP(clk/imp):'—')+card('קמפיינים פעילים',fI(active));
+  }
+  $('kpis').innerHTML=k;
+
+  // split
+  let parts=[];
+  if(meta){
+    const m={};for(const p of d.plat){const key=PL[p.p]?p.p:'other';(m[key]=m[key]||{sp:0,pur:0,rev:0});m[key].sp+=p.sp;m[key].pur+=p.pur;m[key].rev+=p.rev;}
+    parts=Object.entries(m).map(([key,v])=>({name:PL[key]?PL[key][0]:'אחר (וואטסאפ, תרדס…)',col:PL[key]?PL[key][1]:'--ot',...v}));
+    $('splitTitle').textContent='פילוח לפי פלטפורמה';
+  }else{
+    const m={};for(const c of C){const key=c.obj||'OTHER';(m[key]=m[key]||{sp:0,pur:0,rev:0});m[key].sp+=c.sp;m[key].pur+=c.pur;m[key].rev+=c.rev;}
+    parts=Object.entries(m).map(([key,v],i)=>({name:GT[key]||key,col:GCOL[i%GCOL.length],...v}));
+    $('splitTitle').textContent='פילוח לפי סוג קמפיין';
+  }
+  parts.sort((a,b)=>b.sp-a.sp);
+  const ps=parts.reduce((a,p)=>a+p.sp,0)||1;
+  $('bar').innerHTML=parts.map(p=>'<span style="width:'+(p.sp/ps*100)+'%;background:var('+p.col+')" title="'+esc(p.name)+'"></span>').join('');
+  $('leg').innerHTML=parts.map(p=>'<div><span class="dot" style="background:var('+p.col+')"></span><b>'+esc(p.name)+'</b> <span class="num">'+fM(p.sp)+'</span> · <span class="num">'+(p.sp/ps*100).toFixed(0)+'%</span> · החזר <span class="num">'+fR(p.rev,p.sp)+'</span></div>').join('');
+
+  // list
+  const q=state.q.trim().toLowerCase();
+  const list=C.filter(c=>!q||c.n.toLowerCase().includes(q)).sort((a,b)=>b.sp-a.sp);
+  const groups={};
+  for(const c of list){const g=meta?(c.obj==='OUTCOME_SALES'?'קמפייני מכירות':'קמפיינים אחרים (מודעות, מעורבות, לידים)'):(GT[c.obj]||c.obj||'אחר');(groups[g]=groups[g]||[]).push(c);}
+  const gk=Object.keys(groups).sort((a,b)=>groups[b].reduce((s,c)=>s+c.sp,0)-groups[a].reduce((s,c)=>s+c.sp,0));
+  if(!gk.length){$('list').innerHTML='<div class="empty">לא נמצאו קמפיינים</div>';return;}
+  $('list').innerHTML=gk.map((g,gi)=>{
+    const gid='__g'+gi,open=state.open.has(gid)||!!q;
+    const items=groups[g];
+    return '<div class="grp"><button aria-expanded="'+open+'" data-t="'+gid+'"><span>'+esc(g)+'</span><span class="cnt num">'+items.length+'</span><span class="sp num">'+fM(items.reduce((s,c)=>s+c.sp,0))+'</span><span class="chev">▾</span></button>'+
+      (open?'<div class="cps">'+items.map(c=>camp(c,d,meta)).join('')+'</div>':'')+'</div>';
+  }).join('');
+}
+function camp(c,d,meta){
+  const id='c:'+c.n,open=state.open.has(id),[sl,sc]=stLabel(c.st),b=budOf(c.n);
+  let h='<div class="cp"><button aria-expanded="'+open+'" data-t="'+esc(id)+'"><span class="chev">▾</span><span class="cn">'+esc(c.n)+'</span><span class="badge '+sc+'">'+esc(sl)+'</span>'+budChip(b)+'<span class="sp num">'+fM(c.sp)+'</span></button>';
+  if(open){
+    h+='<div class="det"><div class="grid">'+card('השקעה',fM(c.sp))+budCard(b)+card('מכירות',fI(c.pur))+card('הכנסה',fM(c.rev))+card('החזר על ההשקעה',fR(c.rev,c.sp))+card('עלות למכירה',cpa(c.sp,c.pur))+
+      (meta?card('טווח הגעה',fI(c.reach))+card('חשיפות',fI(c.imp))+card('שיעור הקלקה',fP(c.ctr)):card('קליקים',fI(c.clk))+card('חשיפות',fI(c.imp))+card('שיעור הקלקה',fP(c.ctr)))+'</div>';
+    const s=d.sets.filter(x=>x.c===c.n).sort((p,q)=>q.sp-p.sp),sb=!!(b&&b.lvl==='a'&&b.sets);
+    h+='<div class="aud"><h3>'+(meta?'קהלים':'קבוצות מודעות')+'</h3>'+(s.length?'<div class="tw"><table><thead><tr><th>'+(meta?'קהל':'קבוצת מודעות')+'</th><th>השקעה</th><th>מכירות</th><th>הכנסה</th><th>עלות למכירה</th>'+(sb?'<th>תקציב יומי</th>':'')+'</tr></thead><tbody>'+
+      s.map(x=>{const v=budSet(b,x.n);return '<tr><td>'+esc(x.n)+'</td><td class="num">'+fM(x.sp)+'</td><td class="num">'+fI(x.pur)+'</td><td class="num">'+fM(x.rev)+'</td><td class="num">'+cpa(x.sp,x.pur)+'</td>'+(sb?'<td class="num">'+(v?fM(v):'—')+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>':'<div class="empty">אין פירוט</div>')+'</div></div>';
+  }
+  return h+'</div>';
+}
+
+/* ---------- events ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.acc=b.dataset.acc;state.open=new Set(['__g0']);try{history.replaceState(null,'','#'+b.dataset.acc)}catch(x){}render();});
+$('period').addEventListener('change',e=>{state.per=e.target.value;render();});
+$('q').addEventListener('input',e=>{state.q=e.target.value;render();});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;state.open.has(t)?state.open.delete(t):state.open.add(t);render();});
+const h=location.hash.slice(1);if(ACC[h])state.acc=h;
+render();
+
+/* ---------- password gate ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('net');
+  const f=await r.json();
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(f.salt),iterations:f.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},key,b64(f.ct));
+  return JSON.parse(dec.decode(pt));
+}
+async function tryOpen(pw,silent){
+  $('lockErr').textContent='';$('lockBtn').disabled=true;
+  try{
+    const data=await unlock(pw);
+    snaps=data.snaps||{};
+    try{sessionStorage.setItem('tmx_pw',pw)}catch(e){}
+    $('lock').hidden=true;document.body.classList.remove('locked');render();
+  }catch(e){
+    try{sessionStorage.removeItem('tmx_pw')}catch(x){}
+    if(!silent)$('lockErr').textContent=e.message==='net'?'לא ניתן לטעון את הנתונים כרגע. נסו שוב בעוד רגע.':'סיסמה שגויה';
+  }
+  $('lockBtn').disabled=false;
+}
+$('lockForm').addEventListener('submit',e=>{e.preventDefault();const v=$('lockPw').value;if(v)tryOpen(v,false);});
+(()=>{let pw=null;try{pw=sessionStorage.getItem('tmx_pw')}catch(e){}if(pw)tryOpen(pw,true);else $('lockPw').focus();})();
+}
+</script>
+</body>
+</html>

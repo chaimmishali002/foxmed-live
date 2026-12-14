@@ -1,0 +1,29 @@
+name: tomix data refresh
+on:
+  schedule:
+    - cron: '17 3 * * *'   # 05:17 Israel time (winter)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tomix-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build encrypted data
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+          DASH_PASSWORD: ${{ secrets.TOMIX_PASSWORD }}
+        run: node scripts/build-tomix.mjs
+      - name: Commit
+        run: |
+          git config user.name "tomix-bot"
+          git config user.email "tomix-bot@users.noreply.github.com"
+          git add tomix/data.enc.json
+          git diff --cached --quiet || git commit -m "tomix: data refresh $(date -u +%F)"
+          git push
