@@ -169,6 +169,65 @@ async function googleAds(id) {
   return [...m.values()].sort((a, b) => b.sp - a.sp);
 }
 
+// Daily rows for the last 90 days (for custom ranges), in compact index form.
+const DAYS = 90;
+function chunks() {
+  const t = ilDate(), out = [];
+  let from = addDays(t, -DAYS + 1);
+  while (from <= t) { const to = addDays(from, 29) < t ? addDays(from, 29) : t; out.push({ from, to }); from = addDays(to, 1); }
+  return out;
+}
+function indexer() { const a = [], m = new Map(); return { a, i: v => { if (!m.has(v)) { m.set(v, a.length); a.push(v); } return m.get(v); } }; }
+const day = r => String(r.date || '').slice(0, 10);
+async function rowsByChunk(connector, id, fields) {
+  const out = [];
+  for (const ch of chunks()) out.push(...await windsor(connector, id, fields, ch));
+  return out.sort((a, b) => day(a) < day(b) ? -1 : 1);
+}
+async function dailyMeta(id) {
+  const D = indexer(), C = indexer(), S = indexer(), P = indexer(), st = [], ob = [];
+  const cm = [], sm = [], pm = [];
+  for (const r of await rowsByChunk('facebook', id, ['date', 'campaign', 'campaign_effective_status', 'campaign_objective', 'spend', 'impressions', 'link_clicks', 'actions_purchase', 'action_values_purchase', 'actions_add_to_cart', 'action_values_add_to_cart'])) {
+    if (n(r.spend) <= 0) continue;
+    const ci = C.i(clean(r.campaign)); st[ci] = r.campaign_effective_status || st[ci] || ''; ob[ci] = r.campaign_objective || ob[ci] || '';
+    cm.push([D.i(day(r)), ci, r2(r.spend), n(r.impressions), n(r.link_clicks), n(r.actions_purchase), r2(r.action_values_purchase), n(r.actions_add_to_cart), r2(r.action_values_add_to_cart)]);
+  }
+  try {
+    for (const r of await rowsByChunk('facebook', id, ['date', 'campaign', 'adset_name', 'spend', 'actions_purchase', 'action_values_purchase'])) {
+      if (n(r.spend) <= 0) continue;
+      sm.push([D.i(day(r)), C.i(clean(r.campaign)), S.i(clean(r.adset_name)), r2(r.spend), n(r.actions_purchase), r2(r.action_values_purchase)]);
+    }
+  } catch (e) { console.warn('daily adsets skipped:', e.message); }
+  for (const r of await rowsByChunk('facebook', id, ['date', 'publisher_platform', 'spend', 'actions_purchase', 'action_values_purchase'])) {
+    if (n(r.spend) <= 0) continue;
+    pm.push([D.i(day(r)), P.i(r.publisher_platform || 'unknown'), r2(r.spend), n(r.actions_purchase), r2(r.action_values_purchase)]);
+  }
+  return finishDaily(D, C, S, P, st, ob, cm, sm, pm);
+}
+async function dailyGoogle(id) {
+  const D = indexer(), C = indexer(), S = indexer(), P = indexer(), st = [], ob = [];
+  const cm = [], sm = [];
+  for (const r of await rowsByChunk('google_ads', id, ['date', 'campaign', 'campaign_status', 'campaign_type', 'cost', 'impressions', 'clicks', 'conversions', 'conversions_value'])) {
+    if (n(r.cost) <= 0) continue;
+    const ci = C.i(clean(r.campaign)); st[ci] = r.campaign_status || st[ci] || ''; ob[ci] = r.campaign_type || ob[ci] || '';
+    cm.push([D.i(day(r)), ci, r2(r.cost), n(r.impressions), n(r.clicks), r2(r.conversions), r2(r.conversions_value)]);
+  }
+  try {
+    for (const r of await rowsByChunk('google_ads', id, ['date', 'campaign', 'ad_group_name', 'cost', 'conversions', 'conversions_value'])) {
+      if (n(r.cost) <= 0) continue;
+      sm.push([D.i(day(r)), C.i(clean(r.campaign)), S.i(clean(r.ad_group_name)), r2(r.cost), r2(r.conversions), r2(r.conversions_value)]);
+    }
+  } catch (e) { console.warn('daily ad groups skipped:', e.message); }
+  return finishDaily(D, C, S, P, st, ob, cm, sm, []);
+}
+// Re-map day indexes so the day list is sorted (rows refer to positions in d).
+function finishDaily(D, C, S, P, st, ob, cm, sm, pm) {
+  const order = D.a.map((v, i) => [v, i]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const remap = new Map(order.map(([, old], neu) => [old, neu]));
+  const fix = rows => rows.map(r => [remap.get(r[0]), ...r.slice(1)]);
+  return { d: order.map(x => x[0]), c: C.a, st, ob, s: S.a, p: P.a, cm: fix(cm), sm: fix(sm), pm: fix(pm) };
+}
+
 const b64 = u8 => Buffer.from(u8).toString('base64');
 async function deriveKey(salt) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(PW), 'PBKDF2', false, ['deriveKey']);
@@ -227,6 +286,18 @@ try {
   if (prev.ads) snaps.ads = prev.ads;
 }
 
+try {
+  const [main, tox, google] = await Promise.all([dailyMeta(ACC.main.id), dailyMeta(ACC.tox.id), dailyGoogle(ACC.google.id)]);
+  snaps.daily = { key: 'daily', at: new Date().toISOString(), main, tox, google };
+  console.log(`ok daily: main ${main.cm.length}/${main.sm.length} rows, tox ${tox.cm.length}/${tox.sm.length}, google ${google.cm.length}/${google.sm.length}, days ${main.d[0]}..${main.d[main.d.length - 1]}`);
+} catch (e) {
+  fails++;
+  console.error('FAILED daily:', e.message);
+  if (prev.daily) snaps.daily = prev.daily;
+}
+
 if (!Object.keys(snaps).length) { console.error('Nothing fetched; keeping the previous file.'); process.exit(1); }
+const payload = JSON.stringify({ snaps });
+console.log(`payload ${(payload.length / 1024).toFixed(0)} KB`);
 await writeFile(OUT, JSON.stringify(await encrypt({ snaps })));
 console.log(`wrote data.enc.json (${fails} failures)`);
