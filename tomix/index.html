@@ -50,6 +50,8 @@ body.locked main,body.locked header{visibility:hidden}
 .logo{font:800 30px/1 Heebo,sans-serif;letter-spacing:-.5px;direction:ltr}
 .logo b{color:var(--pink)}
 .logo small{display:block;font-size:11px;font-weight:500;color:var(--pink);letter-spacing:0;text-align:center;margin-top:2px;direction:rtl}
+.dname{font-size:19px;font-weight:700;color:#fff;padding-inline-start:20px;border-inline-start:1px solid #3a3f4b;line-height:1.2}
+.dname:empty{display:none}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
 .tabs button{background:none;border:0;color:#cfd2da;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px;font-weight:500}
 .tabs button[aria-selected=true]{background:var(--pink);color:#fff}
@@ -57,6 +59,7 @@ body.locked main,body.locked header{visibility:hidden}
 </style>
 <header class="top"><div class="in">
   <div class="logo">to<b>M</b>ix<small>עולם של חוויות</small></div>
+  <div class="dname" id="dname"></div>
   <nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-acc="main" aria-selected="true">מיקס קארד</button>
     <button role="tab" data-acc="tox" aria-selected="false">TOX</button>
@@ -230,11 +233,11 @@ const ACC={
 const CAT_EN={musicals:'מחזות זמר',comedy:'קומדיות',hanuka:'חנוכה'};
 const ALIAS={toktok:'טוק טוק',vivo:'VIVO',jeni:'Jeni'};
 const VIEWS={
-  tomix:{doc:'toMix – דשבורד קמפיינים',accs:['main','tox','google'],f:null},
-  uptown:{doc:'UpTown – דשבורד קמפיינים',label:'UpTown',accs:['main','google'],
+  tomix:{name:'דשבורד מרכזי',accs:['main','tox','google'],f:null},
+  uptown:{name:'Up-town',label:'Up-town',accs:['main','google'],
     f:n=>/uptown/i.test(n),
     show:n=>{const m=n.match(/^Event\s*-\s*(.+?)\s+UpTown\b/i);return m?{name:m[1],tok:m[1],cat:/\bjazz?\b/i.test(n)?'ג׳אז':''}:null}},
-  theater:{doc:'תיאטרון ומחזות זמר – דשבורד קמפיינים',label:'תיאטרון ומחזות זמר',accs:['main','google'],
+  theater:{name:'תיאטרון',label:'תיאטרון',accs:['main','google'],
     f:n=>/^theater\b/i.test(n)||/^תיאטרון\s*\|/.test(n),
     show:n=>{
       const p=n.split('|').map(x=>x.trim());
@@ -246,7 +249,9 @@ const VIEWS={
 };
 const VIEW_KEY=(location.pathname.match(/\/tomix\/(uptown|theater)(\/|$)/)||[])[1]||'tomix';
 const VIEW=VIEWS[VIEW_KEY];
-document.title=VIEW.doc;
+document.title='toMix – '+VIEW.name;
+document.getElementById('lockT').textContent=VIEW.name;
+document.getElementById('dname').textContent=VIEW.name;
 const PER=['today','yesterday','last_7d','last_30d','this_month','last_month'];
 let state={acc:VIEW.accs[0],per:'this_month',q:'',open:new Set(['__g0'])};
 let snaps={}; // key acc_per -> data
