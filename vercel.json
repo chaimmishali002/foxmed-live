@@ -24,11 +24,11 @@
   "rewrites": [
     {
       "source": "/tomix/uptown",
-      "destination": "/tomix/index.html"
+      "destination": "/tomix"
     },
     {
       "source": "/tomix/theater",
-      "destination": "/tomix/index.html"
+      "destination": "/tomix"
     }
   ]
 }
